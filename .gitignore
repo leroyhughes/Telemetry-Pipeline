@@ -1,0 +1,6 @@
+# Build output (Visual Studio puts CMake builds in out/)
+out/
+build/
+# CLion build folders and project settings
+cmake-build-*/
+.idea/
