@@ -2,13 +2,8 @@
 #include <iostream>
 #include <string>
 #include <random>
+#include "sensor_reading.h"
 
-struct SensorReading {
-    std::string sensor_id;
-    std::uint64_t timestamp_ms;
-
-    double value;
-};
 void print_reading(SensorReading reading)
 {
     std::cout << "[" << reading.sensor_id << "] "
