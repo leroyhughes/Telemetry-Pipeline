@@ -1,15 +1,35 @@
 #include <winsock2.h>
 #include <iostream>
 #include <string>
+#include <sstream>
+#include "sensor_reading.h"
+
+SensorReading from_text(std::string text)
+{
+    std::stringstream ss (text);
+    std::string id_text;
+    std::string time_text;
+    std::string value_text;
+
+    std::getline(ss, id_text, ',');
+    std::getline(ss, time_text, ',');
+    std::getline(ss, value_text, ',');
+
+    SensorReading reading { id_text, std::stoull(time_text), std::stod(value_text) };
+    return reading;
+}
 
 int main()
 {
+    SensorReading test = from_text ("temp-01,1000,20.5");
+        std::cout << test.sensor_id << '\n' << test.timestamp_ms << '\n' << test.value << '\n';
+
     WSADATA wsaData;
     int result = WSAStartup(MAKEWORD(2, 2), &wsaData);
 
     if (result != 0)
     {
-        std::cout << "WSAStartup failed with error: " << WSAGetLastError() << '\n';
+        std::cout << "WSAStartup failed with error: " << result << '\n';
         return 1;
     }
 

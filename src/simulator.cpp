@@ -20,6 +20,13 @@ void print_header()
 }
 
 
+std::string to_text(SensorReading reading)
+{
+ std::string text = reading.sensor_id + "," + std::to_string(reading.timestamp_ms) + "," + std::to_string(reading.value);
+    return text;
+}
+
+
 int main() {
     print_header();
     WSADATA wsaData;
@@ -27,7 +34,7 @@ int main() {
 
     if (result != 0)
     {
-        std::cout << "WSAStartup failed with error: " << WSAGetLastError() << '\n';
+        std::cout << "WSAStartup failed with error: " << result << '\n';
         return 1;
     }
     SOCKET sock = socket(AF_INET, SOCK_DGRAM, IPPROTO_UDP);
@@ -54,9 +61,6 @@ int main() {
     }
     std::cout << "Sent " << sent << " of " << message.size() << " bytes" << '\n';
 
-
-
-
     std::mt19937 rng{42};
     std::normal_distribution<double> noise{0.0, 0.2};
     std::uint64_t rejected_count = 0;
@@ -67,6 +71,7 @@ int main() {
         }
         if (is_valid(reading)) {
             print_reading(reading);
+            std::cout << "Text: " << to_text(reading) << '\n';
         } else {
             ++rejected_count;
             std::cout << "REJECTED ";
