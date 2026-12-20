@@ -46,7 +46,12 @@ int main() {
 
     int sent = sendto (sock,message.c_str(), (int)message.size(), 0, (SOCKADDR*)&dest_addr, sizeof(dest_addr));
     if (sent == SOCKET_ERROR)
+    {
+     std::cout << "sendto failed with error: " << WSAGetLastError() << '\n';
+        closesocket(sock);
+        WSACleanup();
         return 1;
+    }
     std::cout << "Sent " << sent << " of " << message.size() << " bytes" << '\n';
 
 
