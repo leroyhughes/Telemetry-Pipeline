@@ -1,3 +1,4 @@
+#include <winsock2.h>
 #include <cstdint>
 #include <iostream>
 #include <string>
@@ -21,6 +22,36 @@ void print_header()
 
 int main() {
     print_header();
+    WSADATA wsaData;
+    int result = WSAStartup(MAKEWORD(2, 2), &wsaData);
+
+    if (result != 0)
+    {
+        std::cout << "WSAStartup failed with error: " << '\n';
+        return 1;
+    }
+    SOCKET sock = socket(AF_INET, SOCK_DGRAM, IPPROTO_UDP);
+    if (sock == INVALID_SOCKET)
+    {
+        std::cout << "socket failed with error: " << '\n';
+        WSACleanup();
+        return 1;
+    }
+    sockaddr_in dest_addr{};
+    dest_addr.sin_family = AF_INET;
+    dest_addr.sin_port = htons(5000);
+    dest_addr.sin_addr.s_addr = htonl(INADDR_LOOPBACK);
+
+    std::string message = "hello from simulator";
+
+    int sent = sendto (sock,message.c_str(), (int)message.size(), 0, (SOCKADDR*)&dest_addr, sizeof(dest_addr));
+    if (sent == SOCKET_ERROR)
+        return 1;
+    std::cout << "Sent " << sent << " of " << message.size() << " bytes" << '\n';
+
+
+
+
     std::mt19937 rng{42};
     std::normal_distribution<double> noise{0.0, 0.2};
     std::uint64_t rejected_count = 0;
@@ -39,5 +70,7 @@ int main() {
     }
     std::cout << "Rejected " << rejected_count << " of 10 readings" << '\n';
 
+    closesocket(sock);
+    WSACleanup();
     return 0;
 }
