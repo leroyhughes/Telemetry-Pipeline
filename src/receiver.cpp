@@ -9,14 +9,14 @@ int main()
 
     if (result != 0)
     {
-        std::cout << "WSAStartup failed with error: " << '\n';
+        std::cout << "WSAStartup failed with error: " << WSAGetLastError() << '\n';
         return 1;
     }
 
     SOCKET sock = socket(AF_INET, SOCK_DGRAM, IPPROTO_UDP);
     if (sock == INVALID_SOCKET)
     {
-        std::cout << "socket failed with error: " << '\n';
+        std::cout << "socket failed with error: " << WSAGetLastError() <<'\n';
         WSACleanup();
         return 1;
     }
@@ -28,7 +28,7 @@ int main()
     int bind_result = bind(sock, (SOCKADDR*)&addr, sizeof(addr));
     if (bind_result == SOCKET_ERROR)
     {
-        std::cout << "bind failed with error: " << '\n';
+        std::cout << "bind failed with error: " << WSAGetLastError() << '\n';
         closesocket(sock);
         WSACleanup();
         return 1;

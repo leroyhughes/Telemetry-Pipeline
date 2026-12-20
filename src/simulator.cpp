@@ -27,13 +27,13 @@ int main() {
 
     if (result != 0)
     {
-        std::cout << "WSAStartup failed with error: " << '\n';
+        std::cout << "WSAStartup failed with error: " << WSAGetLastError() << '\n';
         return 1;
     }
     SOCKET sock = socket(AF_INET, SOCK_DGRAM, IPPROTO_UDP);
     if (sock == INVALID_SOCKET)
     {
-        std::cout << "socket failed with error: " << '\n';
+        std::cout << "socket failed with error: " << WSAGetLastError() << '\n';
         WSACleanup();
         return 1;
     }
