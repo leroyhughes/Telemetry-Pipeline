@@ -6,7 +6,7 @@
 
 SensorReading from_text(std::string text)
 {
-    std::stringstream ss (text);
+    std::stringstream ss(text);
     std::string id_text;
     std::string time_text;
     std::string value_text;
@@ -15,15 +15,24 @@ SensorReading from_text(std::string text)
     std::getline(ss, time_text, ',');
     std::getline(ss, value_text, ',');
 
-    SensorReading reading { id_text, std::stoull(time_text), std::stod(value_text) };
+    SensorReading reading{id_text, std::stoull(time_text), std::stod(value_text)};
     return reading;
+}
+
+void print_reading(SensorReading reading)
+{
+    std::cout << "[" << reading.sensor_id << "] "
+        << "t=" << reading.timestamp_ms << "ms "
+        << "value=" << reading.value << '\n';
+}
+
+bool is_valid(SensorReading reading)
+{
+    return reading.value >= -40.0 && reading.value <= 125.0;
 }
 
 int main()
 {
-    SensorReading test = from_text ("temp-01,1000,20.5");
-        std::cout << test.sensor_id << '\n' << test.timestamp_ms << '\n' << test.value << '\n';
-
     WSADATA wsaData;
     int result = WSAStartup(MAKEWORD(2, 2), &wsaData);
 
@@ -36,7 +45,7 @@ int main()
     SOCKET sock = socket(AF_INET, SOCK_DGRAM, IPPROTO_UDP);
     if (sock == INVALID_SOCKET)
     {
-        std::cout << "socket failed with error: " << WSAGetLastError() <<'\n';
+        std::cout << "socket failed with error: " << WSAGetLastError() << '\n';
         WSACleanup();
         return 1;
     }
@@ -56,21 +65,36 @@ int main()
 
     std::cout << "Receiver Started" << '\n';
     std::cout << "Listening on Port 5000" << '\n';
+    std::uint64_t rejected_count = 0;
 
     char buffer[512];
 
-    int bytes = recvfrom(sock,buffer, sizeof(buffer), 0, nullptr, nullptr);
-    if (bytes == SOCKET_ERROR)
+    for (std::uint64_t i = 0; i < 10; ++i)
     {
-        std::cout << "recvfrom failed" << '\n';
-        closesocket(sock);
-        WSACleanup();
-        return 1;
+        int bytes = recvfrom(sock, buffer, sizeof(buffer), 0, nullptr, nullptr);
+        if (bytes == SOCKET_ERROR)
+        {
+            std::cout << "recvfrom failed" << '\n';
+            closesocket(sock);
+            WSACleanup();
+            return 1;
+        }
+
+        std::string message(buffer, bytes);
+        SensorReading reading = from_text(message);
+        if (is_valid(reading))
+        {
+            print_reading(reading);
+        }
+        else
+        {
+            ++rejected_count;
+            std::cout << "REJECTED ";
+            print_reading(reading);
+        }
     }
 
-    std::string message(buffer, bytes);
-    std::cout << "Received: " << message << '\n';
-
+    std::cout << "Rejected " << rejected_count << " of 10 readings" << '\n';
 
     closesocket(sock);
     WSACleanup();
