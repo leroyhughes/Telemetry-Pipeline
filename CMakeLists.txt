@@ -7,8 +7,10 @@ set(CMAKE_CXX_EXTENSIONS OFF)
 
 add_executable(telemetry_simulator src/simulator.cpp)
 add_executable(telemetry_receiver src/receiver.cpp)
+add_executable(telemetry_tests tests/test_telemtry.cpp)
 target_link_libraries(telemetry_receiver PRIVATE ws2_32)
 target_link_libraries(telemetry_simulator PRIVATE ws2_32)
+target_include_directories(telemetry_tests PRIVATE src)
 
 if(MSVC)
     target_compile_options(telemetry_receiver PRIVATE /W4 /permissive-)
