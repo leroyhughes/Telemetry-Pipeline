@@ -4,31 +4,11 @@
 #include <sstream>
 #include "sensor_reading.h"
 
-SensorReading from_text(std::string text)
-{
-    std::stringstream ss(text);
-    std::string id_text;
-    std::string time_text;
-    std::string value_text;
-
-    std::getline(ss, id_text, ',');
-    std::getline(ss, time_text, ',');
-    std::getline(ss, value_text, ',');
-
-    SensorReading reading{id_text, std::stoull(time_text), std::stod(value_text)};
-    return reading;
-}
-
 void print_reading(SensorReading reading)
 {
     std::cout << "[" << reading.sensor_id << "] "
         << "t=" << reading.timestamp_ms << "ms "
         << "value=" << reading.value << '\n';
-}
-
-bool is_valid(SensorReading reading)
-{
-    return reading.value >= -40.0 && reading.value <= 125.0;
 }
 
 int main()

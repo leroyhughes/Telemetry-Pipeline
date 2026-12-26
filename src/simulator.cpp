@@ -10,15 +10,6 @@ void print_header()
     std::cout << "---telemetry stream---" << '\n';
 }
 
-
-std::string to_text(SensorReading reading)
-{
-    std::string text = reading.sensor_id + "," + std::to_string(reading.timestamp_ms) + "," + std::to_string(
-        reading.value);
-    return text;
-}
-
-
 int main()
 {
     print_header();
