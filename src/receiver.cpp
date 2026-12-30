@@ -1,7 +1,7 @@
 #include <winsock2.h>
+#include <fstream>
 #include <iostream>
 #include <string>
-#include <sstream>
 #include "sensor_reading.h"
 
 void print_reading(SensorReading reading)
@@ -13,6 +13,13 @@ void print_reading(SensorReading reading)
 
 int main()
 {
+    std::ofstream file ("readings.csv");
+    if (!file) {
+        std::cout << "Could not open file" << '\n';
+        return 1;
+    }
+    file << "sensor_id,timestamp_ms,value" << '\n';
+
     WSADATA wsaData;
     int result = WSAStartup(MAKEWORD(2, 2), &wsaData);
 
@@ -46,6 +53,8 @@ int main()
     std::cout << "Receiver Started" << '\n';
     std::cout << "Listening on Port 5000" << '\n';
     std::uint64_t rejected_count = 0;
+    double total = 0.0;
+    std::uint64_t valid_count = 0;
 
     char buffer[512];
 
@@ -65,6 +74,9 @@ int main()
         if (is_valid(reading))
         {
             print_reading(reading);
+            file << to_text(reading) << '\n';
+            total += reading.value;
+            valid_count++;
         }
         else
         {
@@ -75,6 +87,9 @@ int main()
     }
 
     std::cout << "Rejected " << rejected_count << " of 10 readings" << '\n';
+        if (valid_count > 0) {
+            std::cout << "Average: " << total / valid_count << '\n';
+        }
 
     closesocket(sock);
     WSACleanup();
