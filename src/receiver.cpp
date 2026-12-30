@@ -55,6 +55,8 @@ int main()
     std::uint64_t rejected_count = 0;
     double total = 0.0;
     std::uint64_t valid_count = 0;
+    double min_value = 125.0;
+    double max_value = -40.0;
 
     char buffer[512];
 
@@ -77,6 +79,12 @@ int main()
             file << to_text(reading) << '\n';
             total += reading.value;
             valid_count++;
+            if (reading.value < min_value) {
+                min_value = reading.value;
+            }
+            if (reading.value > max_value) {
+                max_value = reading.value;
+            }
         }
         else
         {
@@ -89,6 +97,8 @@ int main()
     std::cout << "Rejected " << rejected_count << " of 10 readings" << '\n';
         if (valid_count > 0) {
             std::cout << "Average: " << total / valid_count << '\n';
+            std::cout << "Min: " << min_value << '\n';
+            std::cout << "Max: " << max_value << '\n';
         }
 
     closesocket(sock);
