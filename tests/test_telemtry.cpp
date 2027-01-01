@@ -33,6 +33,15 @@ int main ()
     check(back.timestamp_ms == 1000, "round trip keeps timestamp_ms");
     check(back.value == 20.5, "round trip keeps value");
 
+    Stats stats;
+    add_to_stats(stats, 10.0);
+    add_to_stats(stats, 20.0);
+    add_to_stats(stats, 30.0);
+    check(stats.valid_count == 3, "stats counts 3 readings");
+    check (average(stats)== 20.0, "average is 20");
+    check (stats.min_value== 10.0 , "min is 10");
+    check(stats.max_value== 30.0, "max is 30");
+
     std::cout << "failures: " << failures << '\n';
     if (failures > 0)
     {
